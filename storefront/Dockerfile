@@ -27,7 +27,7 @@
 # argument. The storefront reads all of it from `process.env` per request, in
 # `storefront/src/config/runtime-config.ts`.
 
-# node:24.23.0-trixie-slim
+# node:26.14.0-trixie-slim
 FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 
 WORKDIR /src
@@ -49,7 +49,7 @@ COPY storefront/ storefront/
 # and `next.config.ts`'s own header explains why none is read here.
 RUN NODE_ENV=production npm run build --workspace storefront
 
-# node:24.23.0-trixie-slim
+# node:26.14.0-trixie-slim
 FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
 
 # This pinned Node image still ships perl-base 5.40.1-6. Debian's exact
@@ -117,17 +117,17 @@ RUN mkdir -p /app/.next/cache && chown 10001:10001 /app/.next/cache
 # its own dependency tree -- `tar` 7.5.15, confirmed by reading
 # `/usr/local/lib/node_modules/npm/node_modules/tar/package.json` inside this
 # exact base image -- and that tree is not described by `package-lock.json`.
-# corepack and yarn go with it for the same reason: each carries a vendored
-# tree this repository does not govern and has no use for.
+# corepack and yarn must be absent for the same reason: each carries a
+# vendored tree this repository does not govern and has no use for. The Node
+# 26 base image no longer ships either, so they are asserted absent rather
+# than removed.
 #
 # The `test` before the removal and the `!` after it keep it honest across a
-# base image change: the build fails if these were not where it expects them,
-# and fails if any survived. `scripts/images.test.ts` holds this file to
+# base image change: the build fails if npm was not where it expects it, and
+# fails if any of these survived. `scripts/images.test.ts` holds this file to
 # carrying the removal at all.
-RUN test -x /usr/local/bin/npm && test -x /usr/local/bin/corepack \
+RUN test -x /usr/local/bin/npm \
   && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
-    /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
-    /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
   && ! command -v npm && ! command -v npx && ! command -v corepack \
   && ! command -v yarn && ! command -v yarnpkg \
   && command -v node

@@ -25,7 +25,7 @@
 # reads. `src/config/runtime.ts` re-reads all of it from `process.env` at
 # start-up, from whatever later projects the Secrets.
 
-# node:24.23.0-trixie-slim
+# node:26.14.0-trixie-slim
 FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
 
 WORKDIR /src
@@ -76,7 +76,7 @@ RUN NODE_ENV=production \
 # development half omitted. It is installed in its own stage so that no
 # compiler, no `@swc`, no `typescript` and no build cache reaches the image
 # that ships.
-# node:24.23.0-trixie-slim
+# node:26.14.0-trixie-slim
 FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime-dependencies
 
 WORKDIR /src
@@ -130,7 +130,7 @@ RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
-# node:24.23.0-trixie-slim
+# node:26.14.0-trixie-slim
 FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
 
 # This pinned Node image still ships perl-base 5.40.1-6. Debian's exact
@@ -175,20 +175,19 @@ ENV MEDUSA_DISABLE_TELEMETRY=true
 RUN npm install --global npm@11.19.0 \
   && rm -rf /tmp/.npm /tmp/node-compile-cache
 
-# corepack and yarn go, and only npm and node stay. npm stays because it is
-# this image's entrypoint (`CMD` below, and every later `args:` this image is
-# given, is `npm run <script>`). corepack and yarn are not invoked anywhere in
-# this repository, and each carries its own vendored dependency tree that
+# Only npm and node are in this image. npm stays because it is this image's
+# entrypoint (`CMD` below, and every later `args:` this image is given, is
+# `npm run <script>`). corepack and yarn are not invoked anywhere in this
+# repository, and each carries its own vendored dependency tree that
 # `package-lock.json` does not describe and no `overrides` entry here governs
-# -- exactly the shape of finding npm's own vendored `tar` already is.
+# -- exactly the shape of finding npm's own vendored `tar` already is. The
+# Node 26 base image no longer ships either, so this asserts their absence
+# rather than removing them: a base image that brings one back fails here.
 #
 # `command -v npm` at the end is the difference between this instruction and
-# the storefront's: a removal that took npm with it must fail here rather than
-# in a crash-looping container whose command no longer resolves.
-RUN test -x /usr/local/bin/corepack \
-  && rm -rf /usr/local/lib/node_modules/corepack /usr/local/bin/corepack \
-    /opt/yarn-v* /usr/local/bin/yarn /usr/local/bin/yarnpkg \
-  && ! command -v corepack && ! command -v yarn && ! command -v yarnpkg \
+# the storefront's: an image without npm must fail here rather than in a
+# crash-looping container whose command no longer resolves.
+RUN ! command -v corepack && ! command -v yarn && ! command -v yarnpkg \
   && command -v npm && command -v node
 
 # UID and GID 10001. A later row's manifests are expected to run this image
