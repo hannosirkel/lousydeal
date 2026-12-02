@@ -25,8 +25,8 @@
 # reads. `src/config/runtime.ts` re-reads all of it from `process.env` at
 # start-up, from whatever later projects the Secrets.
 
-# node:24.21.0-trixie-slim
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS build
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS build
 
 WORKDIR /src
 
@@ -76,8 +76,8 @@ RUN NODE_ENV=production \
 # development half omitted. It is installed in its own stage so that no
 # compiler, no `@swc`, no `typescript` and no build cache reaches the image
 # that ships.
-# node:24.21.0-trixie-slim
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime-dependencies
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime-dependencies
 
 WORKDIR /src
 
@@ -130,8 +130,8 @@ RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
-# node:24.21.0-trixie-slim
-FROM node:24.22.3-trixie-slim@sha256:4d00acb4bcc42c454c4eb801526f7ad7f772ea3bd4fd168c5cc2e384abcbb9d4 AS runtime
+# node:24.23.0-trixie-slim
+FROM node:24.23.0-trixie-slim@sha256:83079001d4ca6bf276035aa1c7b819b9542fc87a858a4fdc52ccc014bbf92143 AS runtime
 
 # This pinned Node image still ships perl-base 5.40.1-6. Debian's exact
 # security update fixes CVE-2026-13221, CVE-2026-42496 and CVE-2026-8376;

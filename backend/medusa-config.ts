@@ -50,7 +50,16 @@ export default defineConfig({
   // from the application root. Declaring the package directly makes that
   // runtime dependency visible to npm, TypeScript and the dependency gate;
   // `defineConfig` de-duplicates this entry against its matching default.
-  plugins: [{ resolve: draftOrderPackage.name, options: {} }],
+  //
+  // Medusa 2.23 also enables `@medusajs/cloud` by default: admin widgets that
+  // fetch announcements from Medusa Cloud. This shop is not hosted there and
+  // keeps Medusa's telemetry off, so the plugin is not loaded. `disabled` is
+  // the switch `defineConfig` reads to drop it
+  // (`@medusajs/utils/dist/common/define-config.js:179-183`).
+  plugins: [
+    { resolve: draftOrderPackage.name, options: {} },
+    { resolve: "@medusajs/cloud", options: { disabled: true } },
+  ],
   projectConfig: {
     databaseUrl: runtime.database.url,
     databaseDriverOptions: runtime.database.driverOptions,

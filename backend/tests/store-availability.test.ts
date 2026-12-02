@@ -13,6 +13,9 @@ const frameworkHttpDirectory = join(dirname(require.resolve("@medusajs/framework
 const { RoutesSorter } = require(join(frameworkHttpDirectory, "routes-sorter.js")) as {
   RoutesSorter: new (routes: RegisteredRoute[]) => { sort(): RegisteredRoute[] };
 };
+const { toExpressPath } = require(join(frameworkHttpDirectory, "utils", "to-express-path.js")) as {
+  toExpressPath: (matcher: string | RegExp) => string | RegExp;
+};
 
 type RegisteredRoute = {
   readonly matcher: string | RegExp;
@@ -75,19 +78,20 @@ function createCommerceApp(events: string[]) {
   ];
 
   for (const route of new RoutesSorter(routes).sort()) {
+    const path = toExpressPath(route.matcher);
     for (const method of route.methods) {
       switch (method) {
         case "POST":
-          app.post(route.matcher, route.handler);
+          app.post(path, route.handler);
           break;
         case "PUT":
-          app.put(route.matcher, route.handler);
+          app.put(path, route.handler);
           break;
         case "PATCH":
-          app.patch(route.matcher, route.handler);
+          app.patch(path, route.handler);
           break;
         case "DELETE":
-          app.delete(route.matcher, route.handler);
+          app.delete(path, route.handler);
           break;
         default:
           throw new Error(`unsupported test method: ${method}`);
