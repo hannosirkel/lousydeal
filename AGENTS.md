@@ -80,22 +80,12 @@ running Node is older than the `engines.node` floor in `package.json`.
 
 ## Local exceptions
 
-**Lint is Biome, not ESLint: typescript-eslint does not accept TypeScript 7.**
-The [TypeScript standard](https://github.com/hannosirkel/architecture/blob/main/standards/languages/typescript.md)
-makes `eslint` the gate. Every published `typescript-eslint` (`8.74.0` on
-`latest`, `8.74.1-alpha.7` on `canary`) declares
-`peerDependencies.typescript: ">=4.8.4 <6.1.0"` and refuses TypeScript 7 at
-run time. `npm run lint` is `biome lint .` with `biome.json`, which was
-translated rule by rule from the ESLint config this replaced. Habit Hooks'
-`eslint` sensor has nothing to run, so a Habit Hooks run here reports itself
-incomplete for that sensor alone. Re-check with
-`npm view typescript-eslint peerDependencies`; when the range admits 7.x,
-decide whether to return to ESLint.
-
-**TypeScript 7 has no compiler API.** Medusa's CLI and the source-tree
-`redis:preflight` run ts-node, which needs one, on `@typescript/typescript6`,
-a backend dev dependency. Keep it until ts-node no longer needs a compiler
-API.
+**Lint is Biome, not ESLint**, because typescript-eslint refuses TypeScript 7.
+`biome.json` is the old ESLint config translated rule by rule. Habit Hooks'
+`eslint` sensor has nothing to run, so it reports that sensor incomplete.
+ts-node (Medusa's CLI, source-tree `redis:preflight`) compiles with
+`@typescript/typescript6`. Re-check `npm view typescript-eslint
+peerDependencies`; once it admits 7.x, decide whether to return to ESLint.
 
 ## Workflow
 
