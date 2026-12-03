@@ -125,8 +125,17 @@ RUN npm ci --omit=dev --workspace backend --include-workspace-root \
 # tidiness -- without it, whether a binary file can match at all is left to
 # the grep implementation's own heuristics, and an implementation that treats
 # binary files as non-matching would report nothing while the binary ships.
-# `scripts/images.test.ts` holds this file to carrying both halves.
-RUN find . -depth \( -name esbuild -o -name '@esbuild' \) -exec rm -rf {} + \
+#
+# TypeScript is deleted for the same reason. It reaches the production tree
+# only as an optional peer of i18next, react-i18next and cva (under
+# @medusajs/draft-order), all of which use it for types alone, and TypeScript
+# 7 is a Go binary (`@typescript/typescript-linux-x64`). Medusa's CLI loads it
+# only to register ts-node, which `--omit=dev` already leaves out. It is
+# matched by its `node_modules` path, not by name, because packages ship
+# directories called `typescript` of their own.
+RUN find . -depth \( -name esbuild -o -name '@esbuild' \
+       -o -path '*/node_modules/typescript' -o -path '*/node_modules/@typescript' \) \
+       -exec rm -rf {} + \
   && test -z "$(find . -type f \( -perm -u+x -o -size +1M \) \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 

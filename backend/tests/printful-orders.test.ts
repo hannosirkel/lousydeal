@@ -264,7 +264,7 @@ describe("reading the variant look-up, which Gate E found inverted", () => {
     });
 
     const create = calls.find((call) => call.method === "POST" && call.path === "/orders");
-    expect((create?.body as { items: { sync_variant_id: number }[] }).items[0]?.sync_variant_id).toBe(5488997617);
+    expect((create?.body as { items: { sync_variant_id: number }[] } | undefined)?.items[0]?.sync_variant_id).toBe(5488997617);
   });
 
   it("refuses the wrapper shape, so nobody restores the belief", async () => {

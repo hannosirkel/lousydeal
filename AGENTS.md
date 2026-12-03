@@ -57,7 +57,7 @@ this repository's documentation. It does not own deployment state
 or any secret value.
 
 At the time of writing it holds the root npm workspace — `package.json`,
-`tsconfig.json`, `eslint.config.js`, `vitest.config.ts` and
+`tsconfig.json`, `biome.json`, `vitest.config.ts` and
 `scripts/validate` — plus `backend/` and `storefront/`, the Medusa backend
 and the Next.js App Router storefront, both under construction module by
 module. The catalogue declares `languages: [shell, typescript]` and
@@ -77,6 +77,15 @@ bash scripts/validate
 `typecheck` and `test:unit` and needs `node_modules` present first. It
 refuses rather than skipping — when a tool it needs is absent, and when the
 running Node is older than the `engines.node` floor in `package.json`.
+
+## Local exceptions
+
+**Lint is Biome, not ESLint**, because typescript-eslint refuses TypeScript 7.
+`biome.json` is the old ESLint config translated rule by rule. Habit Hooks'
+`eslint` sensor has nothing to run, so it reports that sensor incomplete.
+ts-node (Medusa's CLI, source-tree `redis:preflight`) compiles with
+`@typescript/typescript6`. Re-check `npm view typescript-eslint
+peerDependencies`; once it admits 7.x, decide whether to return to ESLint.
 
 ## Workflow
 

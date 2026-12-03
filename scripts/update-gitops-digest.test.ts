@@ -401,9 +401,9 @@ describe("overlays outside the worktree", () => {
     // `/digest update rejected: /` matched every refusal the guard has, and
     // so could not tell which one had fired, or that one had fired at all.
     const repository = fixture();
-    const escape = join(repository, "lousydeal/overlays/test", "..", "..", "..", "..");
+    const outsidePath = join(repository, "lousydeal/overlays/test", "..", "..", "..", "..");
 
-    const result = run(BACKEND_DIGEST, STOREFRONT_DIGEST, escape);
+    const result = run(BACKEND_DIGEST, STOREFRONT_DIGEST, outsidePath);
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toMatch(/digest update rejected: overlay is not in a Git worktree/);
@@ -415,9 +415,9 @@ describe("overlays outside the worktree", () => {
     // The worktree-escape branch proper: a path that resolves inside a Git
     // worktree but not underneath its top level.
     const repository = fixture();
-    const escape = join(repository, "lousydeal/overlays/test", "..", "..", "..");
+    const outsidePath = join(repository, "lousydeal/overlays/test", "..", "..", "..");
 
-    const result = run(BACKEND_DIGEST, STOREFRONT_DIGEST, escape);
+    const result = run(BACKEND_DIGEST, STOREFRONT_DIGEST, outsidePath);
 
     expect(result.status).not.toBe(0);
     expect(result.stderr).toMatch(/digest update rejected: overlay is outside its Git worktree/);
