@@ -24,7 +24,7 @@
     "@medusajs/draft-order": "2.23.1",
     "@medusajs/framework": "2.23.1",
     "@medusajs/medusa": "2.23.1",
-    "nodemailer": "10.6.2",
+    "nodemailer": "10.6.3",
     "redis": "6.4.0"
   },
   "devDependencies": {
