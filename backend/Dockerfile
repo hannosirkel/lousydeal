@@ -155,25 +155,15 @@ ENV npm_config_cache=/tmp/.npm
 ENV npm_config_update_notifier=false
 ENV MEDUSA_DISABLE_TELEMETRY=true
 
-# npm is upgraded, in the image that ships, because it is this image's
-# entrypoint and it carries its own vendored dependency tree. The base image's
-# npm 11.16.0 vendors `tar` 7.5.15 (confirmed by reading
+# npm is this image's entrypoint and carries its own vendored dependency
+# tree, so it matters which npm ships. It is the base image's own: the pinned
+# Node 26.14.0 base ships npm 11.21.3, the newest npm 11, whose vendored `tar`
+# is 7.5.22 (read from
 # `/usr/local/lib/node_modules/npm/node_modules/tar/package.json` inside this
-# exact base image); 11.18.0 is the first npm 11 whose vendored `tar` fixes
-# that, and 11.19.0 -- confirmed to exist on the registry -- is the newest
-# npm 11, carrying everything fixed between the two. The major is deliberately
-# unchanged from the base image's own 11.16.0, so `npm run` behaves exactly as
-# it did.
-#
-# Pinned exactly, never a range: a floating package manager would make two
-# builds of one source revision differ, which is the property the whole
-# rebuild-live-from-source argument rests on. `scripts/images.test.ts` refuses
-# any `npm install` in either Dockerfile that is not exactly this shape.
-#
-# The cache goes in the same layer that creates it: `npm_config_cache` above
-# points npm at `/tmp/.npm`, which is right at run time and wrong here.
-RUN npm install --global npm@11.19.0 \
-  && rm -rf /tmp/.npm /tmp/node-compile-cache
+# exact base image). An earlier base shipped npm 11.16.0 with a vulnerable
+# `tar` 7.5.15, and this file upgraded npm to fix it; that upgrade now
+# downgrades npm, so it is gone. A newer npm arrives with the base image's
+# digest, which Renovate moves and the Release workflow's Trivy gate scans.
 
 # Only npm and node are in this image. npm stays because it is this image's
 # entrypoint (`CMD` below, and every later `args:` this image is given, is
