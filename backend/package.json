@@ -5,7 +5,7 @@
   "scripts": {
     "build": "medusa build",
     "start": "npm run redis:preflight && medusa start",
-    "redis:preflight": "if [ -f ./src/config/redis-preflight.js ]; then node ./src/config/redis-preflight.js; else node -r ts-node/register ./src/config/redis-preflight.ts; fi",
+    "redis:preflight": "if [ -f ./src/config/redis-preflight.js ]; then node ./src/config/redis-preflight.js; else TS_NODE_COMPILER=@typescript/typescript6 node -r ts-node/register ./src/config/redis-preflight.ts; fi",
     "configure:commerce": "medusa exec \"$(if [ -f ./src/scripts/configure-commerce.js ]; then echo ./src/scripts/configure-commerce.js; else echo ./src/scripts/configure-commerce.ts; fi)\"",
     "seed:administrator": "medusa exec \"$(if [ -f ./src/scripts/seed-administrator.js ]; then echo ./src/scripts/seed-administrator.js; else echo ./src/scripts/seed-administrator.ts; fi)\"",
     "seed:product": "medusa exec \"$(if [ -f ./src/scripts/seed-product.js ]; then echo ./src/scripts/seed-product.js; else echo ./src/scripts/seed-product.ts; fi)\"",
@@ -29,6 +29,7 @@
   },
   "devDependencies": {
     "@types/nodemailer": "8.0.2",
+    "@typescript/typescript6": "^6.0.2",
     "pg": "^8.23.1",
     "ts-node": "^10.9.2"
   }

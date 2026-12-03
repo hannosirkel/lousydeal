@@ -40,11 +40,11 @@ interface LineSegment {
   readonly href?: string;
 }
 
-const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Whole words only: "Imprinted" is not the Imprint. Every title starts and
 // ends with a word character, so `\b` bounds each one.
-const TITLES = new RegExp(`\\b(${BALDRICK_DOCUMENTS.map((document) => escape(document.title)).join("|")})\\b`);
+const TITLES = new RegExp(`\\b(${BALDRICK_DOCUMENTS.map((document) => escapeRegExp(document.title)).join("|")})\\b`);
 
 export function lineSegments(line: string): LineSegment[] {
   return line

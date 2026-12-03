@@ -973,7 +973,7 @@ the same commit. Do not pursue exhaustive coverage. A high-risk change needs
 verification proportional to its operational impact.
 
 The gate is this repository's own linters run in CI, blocking on new work only,
-with pre-existing findings baselined once — an ESLint bulk suppressions file for
+with pre-existing findings baselined once — `biome-ignore` comments for
 TypeScript, narrow `# shellcheck disable=` directives for shell. Habit Hooks
 coaches inside the edit loop and is **never** a required CI check.
 

@@ -57,7 +57,7 @@ this repository's documentation. It does not own deployment state
 or any secret value.
 
 At the time of writing it holds the root npm workspace — `package.json`,
-`tsconfig.json`, `eslint.config.js`, `vitest.config.ts` and
+`tsconfig.json`, `biome.json`, `vitest.config.ts` and
 `scripts/validate` — plus `backend/` and `storefront/`, the Medusa backend
 and the Next.js App Router storefront, both under construction module by
 module. The catalogue declares `languages: [shell, typescript]` and
@@ -77,6 +77,12 @@ bash scripts/validate
 `typecheck` and `test:unit` and needs `node_modules` present first. It
 refuses rather than skipping — when a tool it needs is absent, and when the
 running Node is older than the `engines.node` floor in `package.json`.
+
+**TypeScript 7 has no compiler API.** `tsc` is TypeScript 7. Lint is Biome
+(`biome.json`), not ESLint, because typescript-eslint does not support
+TypeScript 7. Medusa's CLI and the source-tree `redis:preflight` run ts-node
+on `@typescript/typescript6`, a backend dev dependency; keep it until ts-node
+no longer needs a compiler API.
 
 ## Workflow
 

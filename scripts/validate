@@ -31,12 +31,12 @@ done
 # name somewhere on PATH.
 #
 # node_modules/.bin is deliberately not added to PATH. Nothing needs it --
-# markdownlint-cli2 is invoked by explicit path below, and eslint, tsc and
+# markdownlint-cli2 is invoked by explicit path below, and biome, tsc and
 # vitest run under `npm run`, which prepends that directory itself. Adding it
 # was actively harmful: it makes a system tool win only when a system copy
 # exists, and when one does not, `command -v gitleaks` finds a dependency's
 # same-named bin and the loop above reports the secret scanner present.
-for tool in markdownlint-cli2 eslint tsc vitest; do
+for tool in markdownlint-cli2 biome tsc vitest; do
   if [ ! -x "node_modules/.bin/$tool" ]; then
     missing+=("$tool")
     missing_npm_ci+=("$tool")

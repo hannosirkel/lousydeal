@@ -481,6 +481,9 @@ describe("the preflight as the image runs it", () => {
             REDIS_HOST: "127.0.0.1",
             REDIS_PORT: String(port),
             REDIS_PASSWORD: FIXTURE_PASSWORD,
+            // As `npm run redis:preflight` sets it: TypeScript 7 has no
+            // compiler API, so ts-node compiles with the TypeScript 6 one.
+            TS_NODE_COMPILER: "@typescript/typescript6",
           },
         },
       );
