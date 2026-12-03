@@ -78,11 +78,24 @@ bash scripts/validate
 refuses rather than skipping — when a tool it needs is absent, and when the
 running Node is older than the `engines.node` floor in `package.json`.
 
-**TypeScript 7 has no compiler API.** `tsc` is TypeScript 7. Lint is Biome
-(`biome.json`), not ESLint, because typescript-eslint does not support
-TypeScript 7. Medusa's CLI and the source-tree `redis:preflight` run ts-node
-on `@typescript/typescript6`, a backend dev dependency; keep it until ts-node
-no longer needs a compiler API.
+## Local exceptions
+
+**Lint is Biome, not ESLint: typescript-eslint does not accept TypeScript 7.**
+The [TypeScript standard](https://github.com/hannosirkel/architecture/blob/main/standards/languages/typescript.md)
+makes `eslint` the gate. Every published `typescript-eslint` (`8.74.0` on
+`latest`, `8.74.1-alpha.7` on `canary`) declares
+`peerDependencies.typescript: ">=4.8.4 <6.1.0"` and refuses TypeScript 7 at
+run time. `npm run lint` is `biome lint .` with `biome.json`, which was
+translated rule by rule from the ESLint config this replaced. Habit Hooks'
+`eslint` sensor has nothing to run, so a Habit Hooks run here reports itself
+incomplete for that sensor alone. Re-check with
+`npm view typescript-eslint peerDependencies`; when the range admits 7.x,
+decide whether to return to ESLint.
+
+**TypeScript 7 has no compiler API.** Medusa's CLI and the source-tree
+`redis:preflight` run ts-node, which needs one, on `@typescript/typescript6`,
+a backend dev dependency. Keep it until ts-node no longer needs a compiler
+API.
 
 ## Workflow
 
