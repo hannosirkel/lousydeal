@@ -1591,7 +1591,7 @@ const VALIDATE_STEPS: ReadonlyArray<{ readonly [key: string]: YamlValue }> = [
   },
   {
     "name": "Set up Node",
-    "uses": "actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+    "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "with": {
       "node-version": "26.14.0"
     }
@@ -1686,7 +1686,7 @@ const BUILD_STEPS: ReadonlyArray<{ readonly [key: string]: YamlValue }> = [
   },
   {
     "name": "Set up the attestation-capable Buildx driver",
-    "uses": "docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c",
+    "uses": "docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069",
   },
   {
     "name": "Authenticate to GHCR",
@@ -1738,7 +1738,7 @@ const BUILD_STEPS: ReadonlyArray<{ readonly [key: string]: YamlValue }> = [
   {
     "name": "Retain the vulnerability reports",
     "if": "${{ always() && hashFiles('trivy-backend.json', 'trivy-storefront.json') != '' }}",
-    "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+    "uses": "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
     "with": {
       "name": "trivy-live-${{ needs.gate.outputs.source_sha }}",
       "path": "trivy-backend.json\ntrivy-storefront.json",
