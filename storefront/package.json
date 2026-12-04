@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@stripe/react-stripe-js": "7.1.0",
+    "@stripe/react-stripe-js": "8.0.0",
     "@stripe/stripe-js": "10.5.0",
     "next": "16.5.0",
     "pdfkit": "0.21.0",
