@@ -171,8 +171,8 @@ jobs:
           persist-credentials: false
 
       - name: Set up the attestation-capable Buildx driver
-        # docker/setup-buildx-action v4.2.0
-        uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c
+        # docker/setup-buildx-action v4.4.1
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
 
       - name: Authenticate to GHCR
         env:
