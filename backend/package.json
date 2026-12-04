@@ -20,10 +20,10 @@
     "test:smoke": "vitest run --config vitest.smoke.config.mts"
   },
   "dependencies": {
-    "@medusajs/admin-sdk": "2.23.1",
-    "@medusajs/draft-order": "2.23.1",
-    "@medusajs/framework": "2.23.1",
-    "@medusajs/medusa": "2.23.1",
+    "@medusajs/admin-sdk": "2.23.2",
+    "@medusajs/draft-order": "2.23.2",
+    "@medusajs/framework": "2.23.2",
+    "@medusajs/medusa": "2.23.2",
     "nodemailer": "10.6.3",
     "redis": "6.4.0"
   },
