@@ -27,7 +27,7 @@
 # argument. The storefront reads all of it from `process.env` per request, in
 # `storefront/src/config/runtime-config.ts`.
 
-# node:26.14.0-trixie-slim
+# node:26.15.0-trixie-slim
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 
 WORKDIR /src
@@ -49,7 +49,7 @@ COPY storefront/ storefront/
 # and `next.config.ts`'s own header explains why none is read here.
 RUN NODE_ENV=production npm run build --workspace storefront
 
-# node:26.14.0-trixie-slim
+# node:26.15.0-trixie-slim
 FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 
 # This pinned Node image still ships perl-base 5.40.1-6. Debian's exact

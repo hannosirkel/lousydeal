@@ -1593,7 +1593,7 @@ const VALIDATE_STEPS: ReadonlyArray<{ readonly [key: string]: YamlValue }> = [
     "name": "Set up Node",
     "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     "with": {
-      "node-version": "26.14.0"
+      "node-version": "26.15.0"
     }
   },
   {
