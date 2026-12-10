@@ -5,7 +5,7 @@
   "description": "Next.js App Router storefront for lousydeal.com.",
   "type": "module",
   "engines": {
-    "node": ">=26.14.0"
+    "node": ">=26.15.0"
   },
   "scripts": {
     "dev": "next dev",
@@ -16,7 +16,7 @@
   "dependencies": {
     "@stripe/react-stripe-js": "8.0.0",
     "@stripe/stripe-js": "10.5.0",
-    "next": "16.5.0",
+    "next": "16.5.1",
     "pdfkit": "0.21.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

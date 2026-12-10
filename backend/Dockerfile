@@ -26,7 +26,7 @@
 # start-up, from whatever later projects the Secrets.
 
 # node:26.14.0-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS build
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS build
 
 WORKDIR /src
 
@@ -77,7 +77,7 @@ RUN NODE_ENV=production \
 # compiler, no `@swc`, no `typescript` and no build cache reaches the image
 # that ships.
 # node:26.14.0-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime-dependencies
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime-dependencies
 
 WORKDIR /src
 
@@ -140,7 +140,7 @@ RUN find . -depth \( -name esbuild -o -name '@esbuild' \
        -exec grep -la 'Go buildinf:' {} + 2>/dev/null)"
 
 # node:26.14.0-trixie-slim
-FROM node:26.14.0-trixie-slim@sha256:0266f6c9d930c7e62881a56f737231ea23fc02b0e96703da0784a09032f71389 AS runtime
+FROM node:26.15.0-trixie-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS runtime
 
 # This pinned Node image still ships perl-base 5.40.1-6. Debian's exact
 # security update fixes CVE-2026-13221, CVE-2026-42496 and CVE-2026-8376;
