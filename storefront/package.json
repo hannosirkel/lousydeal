@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@types/pdfkit": "0.17.7",
-    "@types/react": "19.3.3",
+    "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0"
   }
 }
