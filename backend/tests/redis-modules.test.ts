@@ -1,11 +1,12 @@
 import { createRequire } from "node:module";
 import net, { type AddressInfo } from "node:net";
 
-import { createContainer } from "@medusajs/framework/awilix";
-import { Modules, REVERSED_MODULE_PACKAGE_NAMES } from "@medusajs/framework/utils";
+import { asValue, createContainer } from "@medusajs/framework/awilix";
+import { Modules, REVERSED_MODULE_PACKAGE_NAMES, createMedusaContainer } from "@medusajs/framework/utils";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import {
+  redisCachingModule,
   redisEventBusModule,
   redisLockingModule,
   redisWorkflowEngineModule,
@@ -97,7 +98,7 @@ function startOkStubServer(): Promise<{ port: number; close: () => Promise<void>
   });
 }
 
-describe("the three Redis module wirings, run the way Medusa loads them", () => {
+describe("the four Redis module wirings, run the way Medusa loads them", () => {
   let stub: { port: number; close: () => Promise<void> };
   let fixture: RedisRuntimeConfig;
   const builtConnections: BuiltRedisConnection[] = [];
@@ -227,6 +228,79 @@ describe("the three Redis module wirings, run the way Medusa loads them", () => 
     expect(provider.options.redisUrl).not.toContain(fixture.password);
     expect(provider.resolve).toBe("@medusajs/medusa/locking-redis");
     expect(provider.is_default).toBe(true);
+  });
+
+  it("caching-redis: the provider's own { redisUrl, redisOptions } options -- nested under caching's providers array -- reach the built connection", async () => {
+    const wiring = redisCachingModule(fixture);
+    const provider = wiring.options.providers[0];
+    expect(provider).toBeDefined();
+    if (provider === undefined) return;
+    expect(reversedModulePackageNames[wiring.resolve]).toBe(Modules.CACHING);
+    const cachingRedisPackage = require_(require_.resolve(provider.resolve)) as {
+      default: { loaders: RedisModuleLoader[] };
+    };
+    const container = createContainer() as unknown as LoaderContainer & {
+      register: (...args: unknown[]) => void;
+    };
+
+    // loaders[0] is `@medusajs/caching-redis`'s connection loader; loaders[1]
+    // only builds the key hasher.
+    const loader = cachingRedisPackage.default.loaders[0];
+    expect(loader).toBeDefined();
+
+    await loader?.({
+      container,
+      logger: noopLogger,
+      options: provider.options,
+    });
+
+    const connection = container.resolve<BuiltRedisConnection>("redisClient");
+    builtConnections.push(connection);
+
+    expect(connection.options.host).toBe(fixture.host);
+    expect(connection.options.port).toBe(fixture.port);
+    expect(connection.options.password).toBe(fixture.password);
+    expect(provider.options.redisUrl).not.toContain(fixture.password);
+    expect(provider.resolve).toBe("@medusajs/medusa/caching-redis");
+    expect(provider.id).toBe("caching-redis");
+    expect(provider.is_default).toBe(true);
+  });
+
+  /*
+   * The provider connecting is not the provider being used. Since Medusa 2.24
+   * the Auth Module keeps MFA challenges and OAuth state in whatever
+   * `CachingDefaultProvider` names, and `@medusajs/caching`'s own provider
+   * loader decides that: it registers its in-memory provider only while no
+   * provider is declared. Its types are reached through the `discoveryPath`
+   * the `@medusajs/medusa/caching` re-export carries, because `@medusajs/caching`
+   * is not a dependency of this workspace in its own right.
+   */
+  it("caching: the module's own provider loader makes caching-redis the default and registers no in-memory provider", async () => {
+    const wiring = redisCachingModule(fixture);
+    const cachingPackage = require_(require_.resolve(wiring.resolve)) as {
+      default: { loaders: RedisModuleLoader[] };
+      discoveryPath: string;
+    };
+    const cachingTypes = createRequire(cachingPackage.discoveryPath)("./types") as {
+      CachingDefaultProvider: string;
+      CachingIdentifiersRegistrationName: string;
+      CachingProviderRegistrationPrefix: string;
+    };
+    const container = createMedusaContainer();
+    container.register("logger", asValue(noopLogger));
+
+    // Both loaders, in the module's order: the key hasher, then the provider
+    // loader that picks the default.
+    expect(cachingPackage.default.loaders).not.toHaveLength(0);
+    for (const loader of cachingPackage.default.loaders) {
+      await loader({ container, logger: noopLogger, options: wiring.options });
+    }
+
+    // This loader registers providers and picks the default; it runs none of
+    // their loaders, so nothing here dials the stub.
+    expect(container.resolve(cachingTypes.CachingDefaultProvider)).toBe("caching-redis");
+    expect(container.resolve(cachingTypes.CachingIdentifiersRegistrationName)).toContain("cache-redis");
+    expect(container.hasRegistration(`${cachingTypes.CachingProviderRegistrationPrefix}cache-memory`)).toBe(false);
   });
 
   it("declares locking-redis as a provider inside the locking module, not as a module resolve of its own", () => {

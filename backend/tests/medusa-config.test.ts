@@ -8,7 +8,7 @@ import { Modules, defineConfig } from "@medusajs/framework/utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DEAL_MODULE_PATH } from "../src/config/deal";
-import { redisEventBusModule, redisLockingModule, redisWorkflowEngineModule } from "../src/config/redis";
+import { redisCachingModule, redisEventBusModule, redisLockingModule, redisWorkflowEngineModule } from "../src/config/redis";
 import { DEAL_MODULE } from "../src/modules/deal";
 
 /**
@@ -165,12 +165,12 @@ function customisedModuleKeys(config: ConfigModule, projectConfig: ConfigModule[
 }
 
 describe("medusa-config", () => {
-  it("customises exactly five modules over Medusa's defaults: the three Redis wirings from redis.ts, Stripe as a provider of the payment module, and the local Lousy Deal module", async () => {
+  it("customises exactly six modules over Medusa's defaults: the four Redis wirings from redis.ts, Stripe as a provider of the payment module, and the local Lousy Deal module", async () => {
     const config = await loadConfig(VALID_ENVIRONMENT);
     const redis = { host: "redis.internal", port: 6379, password: "redis-secret-value" };
 
     expect(customisedModuleKeys(config, config.projectConfig)).toEqual(
-      [Modules.EVENT_BUS, Modules.LOCKING, Modules.PAYMENT, Modules.WORKFLOW_ENGINE, DEAL_MODULE].sort(),
+      [Modules.CACHING, Modules.EVENT_BUS, Modules.LOCKING, Modules.PAYMENT, Modules.WORKFLOW_ENGINE, DEAL_MODULE].sort(),
     );
 
     // C1. Registered under `DEAL_MODULE`, which is the name
@@ -185,6 +185,7 @@ describe("medusa-config", () => {
     expect(config.modules?.[Modules.EVENT_BUS]).toEqual(redisEventBusModule(redis));
     expect(config.modules?.[Modules.WORKFLOW_ENGINE]).toEqual(redisWorkflowEngineModule(redis));
     expect(config.modules?.[Modules.LOCKING]).toEqual(redisLockingModule(redis));
+    expect(config.modules?.[Modules.CACHING]).toEqual(redisCachingModule(redis));
 
     expect(config.modules?.[Modules.PAYMENT]).toEqual({
       resolve: "@medusajs/medusa/payment",
@@ -223,6 +224,7 @@ describe("medusa-config", () => {
     expect(config.modules?.[Modules.EVENT_BUS]).toEqual(redisEventBusModule(redis));
     expect(config.modules?.[Modules.WORKFLOW_ENGINE]).toEqual(redisWorkflowEngineModule(redis));
     expect(config.modules?.[Modules.LOCKING]).toEqual(redisLockingModule(redis));
+    expect(config.modules?.[Modules.CACHING]).toEqual(redisCachingModule(redis));
 
     expect(config.modules?.[Modules.PAYMENT]).toEqual({
       resolve: "@medusajs/medusa/payment",
