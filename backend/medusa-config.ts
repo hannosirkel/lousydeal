@@ -18,8 +18,9 @@
  * missing required value refuses the whole process rather than reaching
  * `defineConfig` as `undefined`.
  *
- * The three Redis modules are T5b's wirings, imported rather than restated --
- * see `src/config/redis.ts` for why each of the three needs its own shape.
+ * The four Redis modules are T5b's wirings (caching added for Medusa 2.24's
+ * Auth Module), imported rather than restated -- see `src/config/redis.ts` for
+ * why each of the four needs its own shape.
  * The Stripe payment module is T6b's wiring, imported the same way -- see
  * `src/config/payment.ts` for why its provider id is derived rather than
  * written down here.
@@ -40,7 +41,7 @@ import { dealModule } from "./src/config/deal";
 import { fulfilmentModule, printfulFulfilmentConfig } from "./src/config/fulfilment";
 import { notificationModule } from "./src/config/notification";
 import { stripePaymentModule } from "./src/config/payment";
-import { redisEventBusModule, redisLockingModule, redisWorkflowEngineModule } from "./src/config/redis";
+import { redisCachingModule, redisEventBusModule, redisLockingModule, redisWorkflowEngineModule } from "./src/config/redis";
 import { readBackendRuntimeConfig } from "./src/config/runtime";
 
 const runtime = readBackendRuntimeConfig(process.env);
@@ -91,6 +92,7 @@ export default defineConfig({
     redisEventBusModule(runtime.redis),
     redisWorkflowEngineModule(runtime.redis),
     redisLockingModule(runtime.redis),
+    redisCachingModule(runtime.redis),
     stripePaymentModule(runtime.stripe),
     dealModule(),
     notificationModule(runtime.smtp),

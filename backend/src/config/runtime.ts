@@ -1,6 +1,6 @@
 /**
  * The one module that assembles the backend's configuration. Every later row
- * that produces a configuration value (the three Redis wirings, the Stripe
+ * that produces a configuration value (the four Redis wirings, the Stripe
  * module) extends {@link BackendRuntimeConfig} and folds its reading into
  * {@link readBackendRuntimeConfig} rather than reading `process.env` on its
  * own. `redis-preflight.ts` and `../admin/seed-administrator.ts` (via
@@ -387,7 +387,7 @@ export function redisConnectionUrl(redis: RedisRuntimeConfig): string {
   return `redis://${redis.host}:${String(redis.port)}`;
 }
 
-/** The ioredis options every one of T5b's three Redis wirings is given. */
+/** The ioredis options every one of the four Redis wirings is given. */
 export function redisConnectionOptions(redis: RedisRuntimeConfig): { readonly password: string } {
   return { password: redis.password };
 }

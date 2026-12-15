@@ -1,7 +1,9 @@
 /**
- * The three Redis module wirings: event bus, workflow engine and locking.
+ * The four Redis module wirings: event bus, workflow engine, locking and
+ * caching.
  *
- * Each is a separate Medusa module (or, for locking, a provider inside one),
+ * Each is a separate Medusa module (or, for locking and caching, a provider
+ * inside one),
  * and each takes the connection parts in a different shape. A shape wrong
  * enough to hide `redisUrl` from the loader that reads it *is* caught, by the
  * loader itself: `@medusajs/event-bus-redis/dist/loaders/index.js`,
@@ -15,7 +17,7 @@
  * `redisUrl` where the loader looks but loses `redisOptions` (where the
  * password lives). The loader sees a present `redisUrl`, does not throw, and
  * builds a connection with no credentials. This file exists so the
- * three shapes are declared once, next to each other, rather than re-derived
+ * four shapes are declared once, next to each other, rather than re-derived
  * at each call site.
  *
  * `medusa-config.ts` (T6) is the only intended caller: it reads
@@ -103,6 +105,43 @@ export function redisWorkflowEngineModule(redis: RedisRuntimeConfig): {
 }
 
 /**
+ * A Medusa module whose Redis implementation is a provider inside it, not a
+ * module of its own: `@medusajs/medusa/<module>` with one
+ * `@medusajs/medusa/<module>-redis` provider, given the flat
+ * `{ redisUrl, redisOptions }` shape as the provider's own `options`.
+ */
+export interface RedisProviderModuleWiring {
+  readonly resolve: string;
+  readonly options: {
+    readonly providers: ReadonlyArray<{
+      readonly resolve: string;
+      readonly id: string;
+      readonly is_default: true;
+      readonly options: RedisModuleWiring["options"];
+    }>;
+  };
+}
+
+function redisProviderModule(module: "locking" | "caching", redis: RedisRuntimeConfig): RedisProviderModuleWiring {
+  return {
+    resolve: `@medusajs/medusa/${module}`,
+    options: {
+      providers: [
+        {
+          resolve: `@medusajs/medusa/${module}-redis`,
+          id: `${module}-redis`,
+          is_default: true,
+          options: {
+            redisUrl: redisConnectionUrl(redis),
+            redisOptions: redisConnectionOptions(redis),
+          },
+        },
+      ],
+    },
+  };
+}
+
+/**
  * Locking, once two processes run workflows, needs a lock they both see, or
  * per-process mutual exclusion excludes nothing.
  *
@@ -117,31 +156,26 @@ export function redisWorkflowEngineModule(redis: RedisRuntimeConfig): {
  * `is_default` **or** when it is the only entry, so the flag is redundant
  * today and load-bearing the day a second provider is added.
  */
-export function redisLockingModule(redis: RedisRuntimeConfig): {
-  readonly resolve: string;
-  readonly options: {
-    readonly providers: ReadonlyArray<{
-      readonly resolve: string;
-      readonly id: string;
-      readonly is_default: true;
-      readonly options: RedisModuleWiring["options"];
-    }>;
-  };
-} {
-  return {
-    resolve: "@medusajs/medusa/locking",
-    options: {
-      providers: [
-        {
-          resolve: "@medusajs/medusa/locking-redis",
-          id: "locking-redis",
-          is_default: true,
-          options: {
-            redisUrl: redisConnectionUrl(redis),
-            redisOptions: redisConnectionOptions(redis),
-          },
-        },
-      ],
-    },
-  };
+export function redisLockingModule(redis: RedisRuntimeConfig): RedisProviderModuleWiring {
+  return redisProviderModule("locking", redis);
+}
+
+/**
+ * Caching, because since Medusa 2.24 the Auth Module keeps MFA challenges,
+ * MFA rate-limit counters and OAuth `state` in the Caching Module. Its
+ * built-in provider is a per-process map, so a second backend replica, or a
+ * restart between an OAuth redirect and its callback, loses them.
+ *
+ * Shaped like locking: `caching-redis` is a provider inside the `caching`
+ * module, and `node_modules/@medusajs/caching-redis/dist/loaders/connection.js`
+ * reads the provider's own `options.redisUrl` / `options.redisOptions`.
+ * Declaring any provider switches the in-memory one off
+ * (`node_modules/@medusajs/caching/dist/loaders/providers.js`: `in_memory.enable`
+ * defaults to "no providers configured"), and `is_default` is written for the
+ * same reason as locking's. Keys carry the provider's default `mc:` prefix, so
+ * they sit beside the event bus's and workflow engine's in the same Redis
+ * without colliding.
+ */
+export function redisCachingModule(redis: RedisRuntimeConfig): RedisProviderModuleWiring {
+  return redisProviderModule("caching", redis);
 }

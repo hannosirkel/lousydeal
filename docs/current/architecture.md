@@ -44,7 +44,7 @@ because Medusa's Redis loaders log a failed connection and continue.
 
 | Module | Wiring | Present when |
 | --- | --- | --- |
-| Redis event bus, workflow engine, locking | `backend/src/config/redis.ts` | Always |
+| Redis event bus, workflow engine, locking, caching (Auth MFA and OAuth state) | `backend/src/config/redis.ts` | Always |
 | Stripe payment provider (`pp_stripe_stripe`) | `backend/src/config/payment.ts` | Always |
 | `deal` (certificates and Printful submissions) | `backend/src/config/deal.ts` | Always |
 | SMTP notification provider (`lousydeal-smtp`) | `backend/src/config/notification.ts` | SMTP is configured |
