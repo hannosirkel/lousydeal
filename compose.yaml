@@ -61,7 +61,7 @@
 # them without discovering them first.
 services:
   postgresql:
-    image: postgres:19.0-bookworm@sha256:f8b826440669ad283328d2ac8326682539eddd91867904ad5abf4ec19269d241
+    image: postgres:19.0-bookworm@sha256:4883da92f5782327992f60b6ce96c4f20040c73bad8486cf8c40f9ed4c0b578b
     environment:
       POSTGRES_USER: medusa
       POSTGRES_DB: medusa
@@ -75,7 +75,7 @@ services:
       retries: 30
 
   redis:
-    image: redis:8.12.2-trixie@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
+    image: redis:8.12.2-trixie@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
     command:
       - redis-server
       - --requirepass
